@@ -40,4 +40,7 @@
 
     <!-- For a layout container to add AppLocaleDetails into -->
     <item type="id" name="layout_app_locale_details" />
+
+    <item type="id" name="extra_container" />
+
 </resources>
