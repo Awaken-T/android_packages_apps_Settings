@@ -5,6 +5,11 @@
     android:key="menu_settings"
     android:title="@string/menu_settings_title">
 
-
+    <!-- Spoof -->
+    <Preference
+        android:key="spoofing"
+        android:title="@string/spoofing_title"
+        android:summary="@string/spoofing_summary"
+        android:fragment="com.android.settings.awaken.spoofing.Spoof" />
    
 </PreferenceScreen>
