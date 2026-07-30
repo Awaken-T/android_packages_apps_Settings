@@ -11,5 +11,11 @@
         android:title="@string/spoofing_title"
         android:summary="@string/spoofing_summary"
         android:fragment="com.android.settings.awaken.spoofing.Spoof" />
-   
+
+    <Preference
+        android:key="display_customizations"
+        android:title="@string/display_customization_title"
+        android:summary="@string/display_customization_summary"
+        android:fragment="com.android.settings.awaken.fragments.DisplayCustomizations" />
+ 
 </PreferenceScreen>
