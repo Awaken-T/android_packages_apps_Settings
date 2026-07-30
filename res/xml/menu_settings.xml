@@ -9,8 +9,13 @@
     <Preference
         android:key="spoof_settings"
         android:title="@string/spoof_settings_title"
-        android:icon="@drawable/ic_spoof_settings"
         android:order="-25"
         android:fragment="com.android.settings.awaken.spoofing.SpoofSettings"/>
-   
+ 
+     <Preference
+        android:key="misc"
+        android:title="@string/misc_title"
+        android:summary="@string/misc_summary"
+        android:fragment="com.android.settings.awaken.menu.MiscSettings" />
+
 </PreferenceScreen>

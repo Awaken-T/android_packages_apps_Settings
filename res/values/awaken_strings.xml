@@ -752,4 +752,6 @@
 
     <!-- Menu -->
     <string name="menu_settings_title">Menu lainnya</string>
+    <string name="misc_title">Misc</string>
+    <string name="misc_summary">Various features that enchance the function of your phone</string>
 </resources>
