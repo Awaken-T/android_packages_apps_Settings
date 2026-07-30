@@ -52,13 +52,6 @@
         android:title="@string/pif_spoof_photos"
         android:summary="@string/pif_spoof_photos_summary"
         android:defaultValue="true" />
-
-    <com.awaken.support.preferences.SecureSettingSwitchPreference
-    android:key="persist.sys.vbmeta.update"
-        android:title="@string/vbmeta_attestation_title"
-        android:summary="@string/vbmeta_attestation_summary"
-        android:defaultValue="false" />
-        
     </PreferenceCategory>
 
     <PreferenceCategory
