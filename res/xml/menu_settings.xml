@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="menu_settings"
+    android:title="@string/menu_settings_title">
+
+    <!-- Spoofing Settings -->
+    <Preference
+        android:key="spoof_settings"
+        android:title="@string/spoof_settings_title"
+        android:icon="@drawable/ic_spoof_settings"
+        android:order="-25"
+        android:fragment="com.android.settings.awaken.spoofing.SpoofSettings"/>
+   
+</PreferenceScreen>

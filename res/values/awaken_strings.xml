@@ -749,4 +749,7 @@
     <string name="gs_config_saved">Configuration saved</string>
     <string name="gs_loading_apps">Loading apps\u2026</string>
     <string name="gs_failed">Failed: %s</string>
+
+    <!-- Menu -->
+    <string name="menu_settings_title">Menu lainnya</string>
 </resources>
