@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:settings="http://schemas.android.com/apk/res-auto"
     android:key="misc_settings"
-    android:title="@string/misc_settings_title">
+    android:title="@string/misc_title">
 
     <!-- Ignore secure window feature  -->
     <com.awaken.support.preferences.SecureSettingSwitchPreference

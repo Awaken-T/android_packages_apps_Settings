@@ -35,7 +35,7 @@
             android:key="show_pif_properties"
             android:title="@string/show_pif_properties_title"
             android:summary="@string/show_pif_properties_summary"
-            android:dependency="persist.sys.pixelprops.gms"/>
+            android:dependency="persist.sys.framework.opt_a"/>
 
         <Preference
             android:key="update_pif_json"
@@ -64,7 +64,7 @@
             android:defaultValue="false" />
 
         <!-- Keybox Data -->
-        <com.awaken.support.fragments.KeyboxDataPreference
+        <com.android.settings.awaken.spoofing.KeyboxDataPreference
             android:key="keybox_data_setting"
             android:title="@string/keybox_data_title"
             android:summary="@string/keybox_data_summary"

@@ -6,7 +6,9 @@ import android.net.Uri;
 import android.provider.Settings;
 import android.util.AttributeSet;
 import android.util.Log;
+import android.view.View;
 import android.widget.ImageButton;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -28,6 +30,7 @@ public class KeyboxDataPreference extends Preference {
 
     private static final String TAG = "KeyboxDataPreference";
     private static final String SECURE_KEY = "keybox_data";
+    private static final String VBMETA_FIX_KEY = android.provider.Settings.Secure.SPOOF_VBMETA_FIX;
     private static final String MIME_TYPE_XML = "text/xml";
 
     private static final String TAG_NUMBER_OF_KEYBOXES = "NumberOfKeyboxes";
@@ -46,9 +49,21 @@ public class KeyboxDataPreference extends Preference {
 
     private ActivityResultLauncher<Intent> filePickerLauncher;
 
-    public KeyboxDataPreference(Context context, AttributeSet attrs) {
-        super(context, attrs);
+    public KeyboxDataPreference(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
+        super(context, attrs, defStyleAttr, defStyleRes);
         setLayoutResource(R.layout.keybox_data_pref);
+    }
+
+    public KeyboxDataPreference(Context context, AttributeSet attrs, int defStyleAttr) {
+        this(context, attrs, defStyleAttr, 0);
+    }
+
+    public KeyboxDataPreference(Context context, AttributeSet attrs) {
+        this(context, attrs, 0);
+    }
+
+    public KeyboxDataPreference(Context context) {
+        this(context, null);
     }
 
     public void setFilePickerLauncher(ActivityResultLauncher<Intent> launcher) {
@@ -59,6 +74,24 @@ public class KeyboxDataPreference extends Preference {
     public void onBindViewHolder(PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
 
+        // Bind Title bawaan AOSP
+        TextView titleView = (TextView) holder.findViewById(android.R.id.title);
+        if (titleView != null && getTitle() != null) {
+            titleView.setText(getTitle());
+        }
+
+        // Bind Summary dinamis berdasarkan eksistensi data JSON Keybox
+        TextView summaryView = (TextView) holder.findViewById(android.R.id.summary);
+        String currentData = Settings.Secure.getString(getContext().getContentResolver(), SECURE_KEY);
+        if (summaryView != null) {
+            if (currentData != null && !currentData.isEmpty()) {
+                summaryView.setText("Keybox terpasang (Fix VBMETA Aktif)");
+            } else {
+                summaryView.setText(getSummary());
+            }
+        }
+
+        // Klik pada baris preferensi memicu File Picker
         holder.itemView.setOnClickListener(v -> {
             if (filePickerLauncher != null) {
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -68,12 +101,18 @@ public class KeyboxDataPreference extends Preference {
             }
         });
 
+        // Bind tombol hapus dengan kontrol visibilitas real-time
         ImageButton delBtn = (ImageButton) holder.findViewById(R.id.delete_button);
         if (delBtn != null) {
+            if (currentData == null || currentData.isEmpty()) {
+                delBtn.setVisibility(View.GONE);
+            } else {
+                delBtn.setVisibility(View.VISIBLE);
+            }
+
             delBtn.setOnClickListener(v -> {
-                Settings.Secure.putString(getContext().getContentResolver(), SECURE_KEY, null);
-                showToast(R.string.keybox_data_cleared);
-                callChangeListener(null);
+                clearKeyboxData();
+                notifyChanged(); // Refresh UI instan untuk sembunyikan tombol hapus
             });
         }
     }
@@ -92,6 +131,7 @@ public class KeyboxDataPreference extends Preference {
                 while ((line = reader.readLine()) != null) {
                     sb.append(line).append('\n');
                 }
+                // Menghilangkan UTF-8 BOM byte jika ada
                 String xmlContent = sb.toString().replace("\uFEFF", "");
                 List<Keybox> keyboxes = parseXml(xmlContent);
 
@@ -100,6 +140,7 @@ public class KeyboxDataPreference extends Preference {
                     return;
                 }
 
+                // Mengonversi objek XML ter-parsing menjadi struktur JSON string
                 JSONObject jsonObject = new JSONObject();
                 for (Keybox keybox : keyboxes) {
                     String algorithmPrefix = keybox.algorithm;
@@ -111,8 +152,12 @@ public class KeyboxDataPreference extends Preference {
 
                 String jsonString = jsonObject.toString();
                 Settings.Secure.putString(getContext().getContentResolver(), SECURE_KEY, jsonString);
+                
+                // Aktifkan spoofing VBMETA fix di framework
+                autoFixVbmeta(true);
 
                 showToast(R.string.keybox_file_loaded);
+                notifyChanged();
                 callChangeListener(jsonString);
             }
         } catch (IOException e) {
@@ -121,6 +166,25 @@ public class KeyboxDataPreference extends Preference {
         } catch (Exception e) {
             Log.e(TAG, "Failed to parse XML file", e);
             showToast(R.string.keybox_invalid_xml);
+        }
+    }
+
+    public void clearKeyboxData() {
+        Settings.Secure.putString(getContext().getContentResolver(), SECURE_KEY, null);
+        autoFixVbmeta(false);
+        showToast(R.string.keybox_data_cleared);
+        callChangeListener(null);
+    }
+
+    private void autoFixVbmeta(boolean enabled) {
+        try {
+            Settings.Secure.putString(
+                    getContext().getContentResolver(), 
+                    VBMETA_FIX_KEY, 
+                    enabled ? "1" : "0"
+            );
+        } catch (Exception e) {
+            Log.e(TAG, "Gagal memperbarui database VBMETA_FIX", e);
         }
     }
 
@@ -201,7 +265,6 @@ public class KeyboxDataPreference extends Preference {
         Toast.makeText(getContext(), getContext().getString(resId), Toast.LENGTH_SHORT).show();
     }
 
-    // Data class for Keybox
     private static class Keybox {
         public final String algorithm;
         public final String privateKey;
