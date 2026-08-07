@@ -10,5 +10,12 @@
         android:key="window_ignore_secure"
         android:title="@string/ignore_window_secure_title"
         android:summary="@string/ignore_window_secure_summary"
-        android:defaultValue="false"/>
+        android:defaultValue="true"/>
+
+    <!-- Cache Cleaner -->
+    <com.awaken.support.preferences.SystemSettingSwitchPreference
+        android:key="cache_cleaner_enabled"
+        android:title="@string/cache_cleaner_title"
+        android:summary="@string/cache_cleaner_summary"
+        android:defaultValue="true" />
 </PreferenceScreen>
