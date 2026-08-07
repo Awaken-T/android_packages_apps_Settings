@@ -23,6 +23,7 @@ import org.xmlpull.v1.XmlPullParserFactory;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,6 +32,7 @@ public class KeyboxDataPreference extends Preference {
     private static final String TAG = "KeyboxDataPreference";
     private static final String SECURE_KEY = "keybox_data";
     private static final String VBMETA_FIX_KEY = android.provider.Settings.Secure.SPOOF_VBMETA_FIX;
+    private static final String DYNAMIC_VBMETA_KEY = "dynamic_vbmeta_digest";
     private static final String MIME_TYPE_XML = "text/xml";
 
     private static final String TAG_NUMBER_OF_KEYBOXES = "NumberOfKeyboxes";
@@ -156,6 +158,19 @@ public class KeyboxDataPreference extends Preference {
                 // Aktifkan spoofing VBMETA fix di framework
                 autoFixVbmeta(true);
 
+                // =========================================================================
+                // PENGGABUNGAN FUNGSI: Ekstraksi SHA-256 Otomatis & Dinamis dari Keybox baru
+                // =========================================================================
+                if (!keyboxes.isEmpty() && !keyboxes.get(0).certificates.isEmpty()) {
+                    String firstCert = keyboxes.get(0).certificates.get(0);
+                    String computedHash = calculateSha256(firstCert);
+                    if (computedHash != null) {
+                        Settings.Secure.putString(getContext().getContentResolver(), DYNAMIC_VBMETA_KEY, computedHash);
+                        Log.d(TAG, "Otomatis memperbarui database vbmeta digest ke: " + computedHash);
+                    }
+                }
+                // =========================================================================
+
                 showToast(R.string.keybox_file_loaded);
                 notifyChanged();
                 callChangeListener(jsonString);
@@ -171,6 +186,7 @@ public class KeyboxDataPreference extends Preference {
 
     public void clearKeyboxData() {
         Settings.Secure.putString(getContext().getContentResolver(), SECURE_KEY, null);
+        Settings.Secure.putString(getContext().getContentResolver(), DYNAMIC_VBMETA_KEY, null);
         autoFixVbmeta(false);
         showToast(R.string.keybox_data_cleared);
         callChangeListener(null);
@@ -185,6 +201,27 @@ public class KeyboxDataPreference extends Preference {
             );
         } catch (Exception e) {
             Log.e(TAG, "Gagal memperbarui database VBMETA_FIX", e);
+        }
+    }
+
+    // Fungsi Tambahan untuk menghitung SHA-256 dari Sertifikat secara Dinamis
+    private String calculateSha256(String input) {
+        try {
+            String cleanInput = input.replace("-----BEGIN CERTIFICATE-----", "")
+                                     .replace("-----END CERTIFICATE-----", "")
+                                     .replaceAll("\\s+", "");
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hashBytes = digest.digest(cleanInput.getBytes("UTF-8"));
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hashBytes) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (Exception e) {
+            Log.e(TAG, "Gagal menghitung SHA-256 secara dinamis", e);
+            return null;
         }
     }
 
